@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ship It! - Snakes &amp; Ladders for developers</title>
+<meta name="claude:search" content="Ship It! is a developer-themed snakes and ladders board game for 2 to 4 players or bots. The board spins 360 degrees on each turn and reshuffles every few rounds. Cream paper look with bugs as snakes.">
+<link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#home">Ship<span>It!</span></a>
+  <nav>
+    <a href="#play">Play</a>
+    <a href="#rules">Rules</a>
+    <a href="#devlog">Dev log</a>
+    <button id="fxBtn" class="chip" data-sound="fx" data-label="Effects" aria-pressed="true">Effects on</button>
+    <button id="musicBtn" class="chip" data-sound="music" data-label="Music" aria-pressed="true">Music on</button>
+    <button id="voiceBtn" class="chip" data-sound="voice" data-label="Voice" aria-pressed="true">Voice on</button>
+  </nav>
+</header>
+
+<main>
+<section id="home" class="hero">
+  <div>
+    <p class="kicker">A board game by Devashish</p>
+    <h1>Climb to <em>Production.</em><br>Dodge the bugs.</h1>
+    <p class="lead">Snakes and ladders rebuilt for developers. The board spins a full 360&deg; for every new turn, and every few rounds someone refactors the whole thing.</p>
+    <a class="btn big" href="#play">Start a game</a>
+  </div>
+  <ul class="facts">
+    <li><b>2&ndash;4</b> players or bots</li>
+    <li><b>360&deg;</b> turn spin</li>
+    <li><b>5</b> rounds, then the board changes</li>
+  </ul>
+</section>
+
+<section id="play" class="play">
+  <div class="stage">
+    <div class="board-space">
+      <div id="spinner" class="spinner" title="Drag to rotate. Double-click to reset.">
+        <div id="grid" class="grid"></div>
+        <svg id="art" viewBox="0 0 1000 1000" aria-hidden="true"></svg>
+        <div id="tokens"></div>
+      </div>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <aside class="panel">
+    <form id="setup" class="card">
+      <h2>New game</h2>
+      <label class="field">Players
+        <select id="count"><option>2</option><option>3</option><option>4</option></select>
+      </label>
+      <div id="names"></div>
+      <label class="check"><input type="checkbox" id="chaos" checked> Refactor mode (board reshuffles)</label>
+      <button class="btn">Deal the board</button>
+    </form>
+
+    <div id="hud" class="card" hidden>
+      <p class="status"><span id="roundText"></span><span id="refactorText"></span></p>
+      <ol id="scores" class="scores"></ol>
+      <p class="odds-note">Bars show each player's chance to win, from the analyst.</p>
+      <canvas id="eq" width="300" height="34" aria-hidden="true"></canvas>
+      <div class="dice-row">
+        <button id="die" class="die-wrap" aria-label="Roll the die"><span id="cube" class="cube"></span></button>
+        <div>
+          <p id="turnText" class="turn-text" aria-live="polite"></p>
+          <button id="rollBtn" class="btn">Roll</button>
+          <label class="check"><input type="checkbox" id="turbo"> <span id="turboText">Turbo</span></label>
+        </div>
+      </div>
+      <div class="row">
+        <label class="check"><input type="checkbox" id="spin" checked> Spin on turn change</label>
+        <button id="quit" class="chip">New game</button>
+      </div>
+    </div>
+
+    <div class="card console">
+      <h3>git log</h3>
+      <ul id="log"><li>Waiting for the first commit.</li></ul>
+    </div>
+  </aside>
+</section>
+
+<section id="rules" class="rules">
+  <h2>How it plays</h2>
+  <div class="cols">
+    <article><i class="swatch bug"></i><h3>Bugs</h3><p>The snakes. Land on a head and you slide back to its tail.</p></article>
+    <article><i class="swatch boost"></i><h3>Boosts</h3><p>The ladders. Land at the foot and you climb.</p></article>
+    <article><i class="swatch coffee"></i><h3>Coffee</h3><p>Gives you a debugger shield that squashes the next bug. You can hold one.</p></article>
+    <article><i class="swatch turbo"></i><h3>Turbo</h3><p>Roll two dice and keep the higher one. Two per game, so choose well.</p></article>
+    <article><i class="swatch ref"></i><h3>Refactor</h3><p>Every 5 rounds all bugs, boosts and coffee move. A safe road may not stay safe.</p></article>
+    <article><i class="swatch ref"></i><h3>Analyst</h3><p>Shows who is likely to win. Bots also use it to decide when Turbo is worth it.</p></article>
+    <article><i class="swatch bug"></i><h3>Live sound</h3><p>The music speeds up as the leader nears 100. Hops come from the side of the board you are on, and the spin circles your headphones.</p></article>
+    <article><i class="swatch win"></i><h3>Shipping</h3><p>Hit 100 exactly. Extra steps bounce you back. A six rolls again, but three sixes is burnout.</p></article>
+  </div>
+</section>
+
+<section id="devlog" class="devlog">
+  <h2>Dev log</h2>
+  <p><b>Stack:</b> Python and Flask run the rules. Plain JavaScript, SVG and CSS 3D draw everything, with no game library and no image files. The soundtrack and effects are synthesised live with the Web Audio API, and the win chances come from a Markov chain model of the board.</p>
+  <p id="engineNote"></p>
+  <p><b>Wins on this device:</b> <span id="hall">none yet</span></p>
+</section>
+</main>
+<footer>Made by Devashish. Ship small, ship often.</footer>
+
+<div id="winModal" class="modal" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+    <p class="kicker">Deployed to production</p>
+    <h2 id="winTitle"></h2>
+    <button id="again" class="btn">Play again</button>
+    <button id="close" class="chip">Close</button>
+  </div>
+</div>
+
+<script src="static/js/engine.js"></script>
+<script src="static/js/sound.js"></script>
+<script src="static/js/game.js"></script>
+</body>
+</html>
